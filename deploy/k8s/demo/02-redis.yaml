@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+  namespace: galia-logistics-demo
+  labels:
+    app.kubernetes.io/name: redis
+    app.kubernetes.io/part-of: galia-logistics-demo
+    environment: demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: redis
+      app.kubernetes.io/part-of: galia-logistics-demo
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: redis
+        app.kubernetes.io/part-of: galia-logistics-demo
+        environment: demo
+    spec:
+      containers:
+        - name: redis
+          image: redis:7-alpine
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: redis
+              containerPort: 6379
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+  namespace: galia-logistics-demo
+  labels:
+    app.kubernetes.io/name: redis
+    app.kubernetes.io/part-of: galia-logistics-demo
+    environment: demo
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: redis
+    app.kubernetes.io/part-of: galia-logistics-demo
+  ports:
+    - name: redis
+      port: 6379
+      targetPort: redis

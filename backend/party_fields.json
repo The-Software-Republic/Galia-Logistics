@@ -1,0 +1,1 @@
+["id", "created_at", "updated_at", "parent_party", "entity_type", "name", "legal_name", "trade_name", "tax_id", "vat_number", "eori", "scac", "iata_code", "website", "phone", "email", "country", "state_province", "city", "postal_code", "address", "billing_profile", "is_branch", "notes", "is_active", "role_taxonomy"]

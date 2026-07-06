@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Galia Logistics</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      // DEBUG: Write immediately before any modules load
+      console.log("🔴 Script starting");
+      document.getElementById("root").innerHTML = "🔴 JS loading...";
+      window.onerror = function(msg, url, line, col, error) {
+        console.error("🔴 Error:", msg, url, line);
+        document.getElementById("root").innerHTML = "<div style='color:red;padding:20px'>ERROR:<br>" + msg + "<br>Line " + line + "</div>";
+        return false;
+      };
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

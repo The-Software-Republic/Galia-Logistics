@@ -1,0 +1,1 @@
+["id", "created_at", "updated_at", "tariff_number", "route", "carrier", "currency", "customer_party", "scope_mode", "valid_from", "valid_to", "status", "is_active", "notes"]

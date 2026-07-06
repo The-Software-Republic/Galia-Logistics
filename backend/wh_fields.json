@@ -1,0 +1,1 @@
+["id", "created_at", "updated_at", "booking", "warehouse_party", "warehouse_location", "receipt_number", "received_at", "package_count", "pallet_type", "length", "width", "height", "volume", "gross_weight", "verified_weight", "declared_vs_received_notes", "discrepancy_notes", "large_bundle", "packing_ok", "notes"]

@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: galia-logistics-demo
+  labels:
+    app.kubernetes.io/name: galia-logistics
+    app.kubernetes.io/part-of: galia-logistics-demo
+    environment: demo

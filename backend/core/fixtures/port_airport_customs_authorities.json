@@ -1,0 +1,223 @@
+[
+  {
+    "model": "core.party",
+    "pk": "550e8400-e29b-41d4-a716-446655440001",
+    "fields": {
+      "name": "Puertos del Estado",
+      "country": "ES",
+      "city": "Madrid",
+      "tax_id": "PUERTOS-ES-001",
+      "business_profile": "Spanish state-owned port authority managing all Spanish ports",
+      "is_branch": false,
+      "is_active": true,
+      "role_taxonomy": "port_authority",
+      "notes": "Spanish national port authority (Puertos del Estado)",
+      "created_at": "2026-06-24T00:00:00Z",
+      "updated_at": "2026-06-24T00:00:00Z"
+    }
+  },
+  {
+    "model": "core.party",
+    "pk": "550e8400-e29b-41d4-a716-446655440002",
+    "fields": {
+      "name": "AENA",
+      "country": "ES",
+      "city": "Madrid",
+      "tax_id": "AENA-ES-002",
+      "business_profile": "Spanish state-owned airport authority managing commercial airports",
+      "is_branch": false,
+      "is_active": true,
+      "role_taxonomy": "airport_authority",
+      "notes": "Spanish national airport operator (Aeropuertos Españoles y Navegación Aérea)",
+      "created_at": "2026-06-24T00:00:00Z",
+      "updated_at": "2026-06-24T00:00:00Z"
+    }
+  },
+  {
+    "model": "core.party",
+    "pk": "550e8400-e29b-41d4-a716-446655440003",
+    "fields": {
+      "name": "Port of Rotterdam",
+      "country": "NL",
+      "city": "Rotterdam",
+      "tax_id": "ROTTERDAM-NL-003",
+      "business_profile": "European largest seaport authority managing cargo and container operations",
+      "is_branch": false,
+      "is_active": true,
+      "role_taxonomy": "port_authority",
+      "notes": "Port of Rotterdam Authority - Netherlands' principal seaport",
+      "created_at": "2026-06-24T00:00:00Z",
+      "updated_at": "2026-06-24T00:00:00Z"
+    }
+  },
+  {
+    "model": "core.party",
+    "pk": "550e8400-e29b-41d4-a716-446655440004",
+    "fields": {
+      "name": "Singapore Port Authority",
+      "country": "SG",
+      "city": "Singapore",
+      "tax_id": "SINGAPORE-SG-004",
+      "business_profile": "Singapore's principal seaport authority, one of world's busiest transshipment hubs",
+      "is_branch": false,
+      "is_active": true,
+      "role_taxonomy": "port_authority",
+      "notes": "Maritime and Port Authority of Singapore (MPA)",
+      "created_at": "2026-06-24T00:00:00Z",
+      "updated_at": "2026-06-24T00:00:00Z"
+    }
+  },
+  {
+    "model": "core.party",
+    "pk": "550e8400-e29b-41d4-a716-446655440005",
+    "fields": {
+      "name": "Port of Los Angeles",
+      "country": "US",
+      "city": "Los Angeles",
+      "tax_id": "LAPORT-US-005",
+      "business_profile": "Port Authority of Los Angeles managing major US Pacific gateway for cargo",
+      "is_branch": false,
+      "is_active": true,
+      "role_taxonomy": "port_authority",
+      "notes": "Port of Los Angeles - LA's international seaport and cargo terminal hub",
+      "created_at": "2026-06-24T00:00:00Z",
+      "updated_at": "2026-06-24T00:00:00Z"
+    }
+  },
+  {
+    "model": "core.party",
+    "pk": "550e8400-e29b-41d4-a716-446655440006",
+    "fields": {
+      "name": "Port of Hamburg",
+      "country": "DE",
+      "city": "Hamburg",
+      "tax_id": "HAMBURG-DE-006",
+      "business_profile": "Port Authority of Hamburg, major North Sea port for European cargo distribution",
+      "is_branch": false,
+      "is_active": true,
+      "role_taxonomy": "port_authority",
+      "notes": "Hamburg Port Authority (HPA) - Germany's largest seaport",
+      "created_at": "2026-06-24T00:00:00Z",
+      "updated_at": "2026-06-24T00:00:00Z"
+    }
+  },
+  {
+    "model": "core.party",
+    "pk": "550e8400-e29b-41d4-a716-446655440007",
+    "fields": {
+      "name": "Changi Airport Authority",
+      "country": "SG",
+      "city": "Singapore",
+      "tax_id": "CHANGI-SG-007",
+      "business_profile": "Singapore's international airport authority managing Changi Airport operations",
+      "is_branch": false,
+      "is_active": true,
+      "role_taxonomy": "airport_authority",
+      "notes": "Civil Aviation Authority of Singapore (CAAS) / Changi Airport Group",
+      "created_at": "2026-06-24T00:00:00Z",
+      "updated_at": "2026-06-24T00:00:00Z"
+    }
+  },
+  {
+    "model": "core.party",
+    "pk": "550e8400-e29b-41d4-a716-446655440008",
+    "fields": {
+      "name": "LAX Airport Authority",
+      "country": "US",
+      "city": "Los Angeles",
+      "tax_id": "LAX-US-008",
+      "business_profile": "Los Angeles World Airports (LAWA) managing LAX and ONT facilities",
+      "is_branch": false,
+      "is_active": true,
+      "role_taxonomy": "airport_authority",
+      "notes": "LAX Airport Authority - Major US West Coast international airport",
+      "created_at": "2026-06-24T00:00:00Z",
+      "updated_at": "2026-06-24T00:00:00Z"
+    }
+  },
+  {
+    "model": "core.party",
+    "pk": "550e8400-e29b-41d4-a716-446655440009",
+    "fields": {
+      "name": "Aduanas España",
+      "country": "ES",
+      "city": "Madrid",
+      "tax_id": "ADUANAS-ES-009",
+      "business_profile": "Spanish Customs Authority (Aduanas) - national customs administration",
+      "is_branch": false,
+      "is_active": true,
+      "role_taxonomy": "customs_authority",
+      "notes": "Spanish Ministry of Finance Customs Agency (Agencia Tributaria - Aduanas)",
+      "created_at": "2026-06-24T00:00:00Z",
+      "updated_at": "2026-06-24T00:00:00Z"
+    }
+  },
+  {
+    "model": "core.party",
+    "pk": "550e8400-e29b-41d4-a716-446655440010",
+    "fields": {
+      "name": "Hong Kong Customs and Excise",
+      "country": "HK",
+      "city": "Hong Kong",
+      "tax_id": "HKCUSTOMS-HK-010",
+      "business_profile": "Hong Kong's Customs and Excise Department managing customs and excise duties",
+      "is_branch": false,
+      "is_active": true,
+      "role_taxonomy": "customs_authority",
+      "notes": "Hong Kong Customs and Excise Department (C&ED) - HKSAR government agency",
+      "created_at": "2026-06-24T00:00:00Z",
+      "updated_at": "2026-06-24T00:00:00Z"
+    }
+  },
+  {
+    "model": "core.party",
+    "pk": "550e8400-e29b-41d4-a716-446655440011",
+    "fields": {
+      "name": "US Customs and Border Protection",
+      "country": "US",
+      "city": "Washington DC",
+      "tax_id": "USCBP-US-011",
+      "business_profile": "United States federal customs authority managing border security and customs duties",
+      "is_branch": false,
+      "is_active": true,
+      "role_taxonomy": "customs_authority",
+      "notes": "CBP - US Department of Homeland Security Customs Agency",
+      "created_at": "2026-06-24T00:00:00Z",
+      "updated_at": "2026-06-24T00:00:00Z"
+    }
+  },
+  {
+    "model": "core.party",
+    "pk": "550e8400-e29b-41d4-a716-446655440012",
+    "fields": {
+      "name": "Autoriteit Persoonsgegevens Netherlands",
+      "country": "NL",
+      "city": "Amsterdam",
+      "tax_id": "CUSTOMS-NL-012",
+      "business_profile": "Dutch Customs Authority managing EU border and customs operations",
+      "is_branch": false,
+      "is_active": true,
+      "role_taxonomy": "customs_authority",
+      "notes": "Dutch Customs Agency - Netherlands Tax and Customs Administration",
+      "created_at": "2026-06-24T00:00:00Z",
+      "updated_at": "2026-06-24T00:00:00Z"
+    }
+  },
+  {
+    "model": "core.party",
+    "pk": "550e8400-e29b-41d4-a716-446655440013",
+    "fields": {
+      "name": "Singapore Customs Authority",
+      "country": "SG",
+      "city": "Singapore",
+      "tax_id": "SGCUSTOMS-SG-013",
+      "business_profile": "Singapore Customs - national customs authority managing import/export compliance",
+      "is_branch": false,
+      "is_active": true,
+      "role_taxonomy": "customs_authority",
+      "notes": "Singapore Customs Agency - Revenue and Customs Authority",
+      "created_at": "2026-06-24T00:00:00Z",
+      "updated_at": "2026-06-24T00:00:00Z"
+    }
+  }
+]

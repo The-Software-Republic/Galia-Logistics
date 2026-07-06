@@ -1,0 +1,1 @@
+{"ok": false, "type": "CommandError", "msg": "Failed to seed demo data: Invalid field name(s) for model Schedule: 'capacity_remarks', 'service'.", "frames": [{"file": "/app/core/management/commands/seed_demo_data.py", "line": 502, "name": "handle", "text": "raise CommandError(f'Failed to seed demo data: {str(e)}')"}]}

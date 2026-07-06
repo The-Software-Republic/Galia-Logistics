@@ -1,0 +1,78 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  namespace: galia-logistics-demo
+  labels:
+    app.kubernetes.io/name: galia-logistics
+    app.kubernetes.io/component: frontend
+    app.kubernetes.io/part-of: galia-logistics-demo
+    environment: demo
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: galia-logistics
+      app.kubernetes.io/component: frontend
+      environment: demo
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: galia-logistics
+        app.kubernetes.io/component: frontend
+        app.kubernetes.io/part-of: galia-logistics-demo
+        environment: demo
+    spec:
+      imagePullSecrets:
+        - name: galia-logistics-ghcr-pull
+      containers:
+        - name: frontend
+          image: ghcr.io/thesoftwarerepublic/galia-logistics-frontend:latest-demo
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 6
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 6
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 300m
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+  namespace: galia-logistics-demo
+  labels:
+    app.kubernetes.io/name: galia-logistics
+    app.kubernetes.io/component: frontend
+    app.kubernetes.io/part-of: galia-logistics-demo
+    environment: demo
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: galia-logistics
+    app.kubernetes.io/component: frontend
+    environment: demo
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

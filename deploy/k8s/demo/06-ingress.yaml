@@ -1,0 +1,44 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: galia-logistics-demo
+  namespace: galia-logistics-demo
+  labels:
+    app.kubernetes.io/name: galia-logistics
+    app.kubernetes.io/part-of: galia-logistics-demo
+    environment: demo
+  annotations:
+    cert-manager.io/cluster-issuer: cloudflare-issuer
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - galia-logistics.demo.thesoftwarerepublic.com
+      secretName: galia-logistics-demo-tls
+  rules:
+    - host: galia-logistics.demo.thesoftwarerepublic.com
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: backend
+                port:
+                  number: 8000
+          - path: /admin
+            pathType: Prefix
+            backend:
+              service:
+                name: backend
+                port:
+                  number: 8000
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend
+                port:
+                  number: 80

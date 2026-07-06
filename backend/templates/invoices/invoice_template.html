@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Factura {{ invoice.invoice_number }}</title>
+  <style>
+    /* Reset & base */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      font-size: 12px;
+      color: #333;
+      line-height: 1.5;
+      padding: 40px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 40px;
+      border-bottom: 3px solid #2563eb;
+      padding-bottom: 20px;
+    }
+    .company-info h1 {
+      font-size: 24px;
+      color: #2563eb;
+      margin-bottom: 5px;
+    }
+    .company-info p {
+      color: #666;
+      font-size: 11px;
+    }
+    .invoice-badge {
+      text-align: right;
+    }
+    .invoice-badge h2 {
+      font-size: 28px;
+      color: #2563eb;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+    .invoice-badge .invoice-number {
+      font-size: 16px;
+      font-weight: bold;
+      color: #333;
+      margin-top: 5px;
+    }
+
+    /* Client & Invoice info */
+    .info-grid {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 30px;
+    }
+    .info-block {
+      width: 48%;
+    }
+    .info-block h3 {
+      font-size: 11px;
+      text-transform: uppercase;
+      color: #2563eb;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid #e5e7eb;
+      padding-bottom: 4px;
+    }
+    .info-block p {
+      margin-bottom: 3px;
+    }
+    .info-block .label {
+      color: #666;
+      font-size: 10px;
+    }
+
+    /* Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 30px;
+    }
+    thead th {
+      background: #2563eb;
+      color: white;
+      padding: 10px 12px;
+      text-align: left;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    thead th:last-child {
+      text-align: right;
+    }
+    tbody td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    tbody td:last-child {
+      text-align: right;
+    }
+    tbody tr:nth-child(even) {
+      background: #f9fafb;
+    }
+
+    /* Totals */
+    .totals {
+      width: 300px;
+      margin-left: auto;
+      margin-bottom: 40px;
+    }
+    .totals table {
+      margin-bottom: 0;
+    }
+    .totals td {
+      padding: 6px 12px;
+      border: none;
+    }
+    .totals .label-col {
+      text-align: right;
+      color: #666;
+      font-weight: normal;
+    }
+    .totals .value-col {
+      text-align: right;
+      font-weight: bold;
+    }
+    .totals .total-row td {
+      font-size: 16px;
+      color: #2563eb;
+      border-top: 2px solid #2563eb;
+      padding-top: 10px;
+    }
+
+    /* Status badge */
+    .status-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+    .status-DRAFT { background: #fef3c7; color: #92400e; }
+    .status-SENT { background: #dbeafe; color: #1e40af; }
+    .status-PAID { background: #d1fae5; color: #065f46; }
+    .status-OVERDUE { background: #fee2e2; color: #991b1b; }
+    .status-CANCELLED { background: #f3f4f6; color: #6b7280; }
+
+    /* Footer */
+    .footer {
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid #e5e7eb;
+      text-align: center;
+      color: #999;
+      font-size: 10px;
+    }
+
+    /* Dates */
+    .dates {
+      margin-bottom: 20px;
+    }
+    .dates span {
+      margin-right: 30px;
+    }
+
+    @page {
+      size: A4;
+      margin: 1.5cm;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="company-info">
+      <h1>Galia Logistics</h1>
+      <p>Freight Forwarding &amp; Logistics</p>
+    </div>
+    <div class="invoice-badge">
+      <h2>Factura</h2>
+      <div class="invoice-number">{{ invoice.invoice_number }}</div>
+      <span class="status-badge status-{{ invoice.status }}">{{ invoice.get_status_display }}</span>
+    </div>
+  </div>
+
+  <!-- Client & Invoice details -->
+  <div class="info-grid">
+    <div class="info-block">
+      <h3>Datos del Cliente</h3>
+      <p><strong>{{ invoice.customer_name_frozen }}</strong></p>
+      <p><span class="label">NIF/CIF:</span> {{ invoice.customer_tax_id_frozen }}</p>
+      {% if invoice.customer_address_frozen %}<p><span class="label">Dirección:</span> {{ invoice.customer_address_frozen }}</p>{% endif %}
+    </div>
+    <div class="info-block">
+      <h3>Datos de la Factura</h3>
+      <p><span class="label">Número:</span> <strong>{{ invoice.invoice_number }}</strong></p>
+      <p><span class="label">Fecha de emisión:</span> {{ invoice.date|date:"d/m/Y" }}</p>
+      <p><span class="label">Fecha de vencimiento:</span> {{ invoice.due_date|date:"d/m/Y" }}</p>
+      <p><span class="label">Estado:</span> {{ invoice.get_status_display }}</p>
+      <p><span class="label">Divisa:</span> {{ invoice.currency.code }}</p>
+      {% if invoice.booking %}<p><span class="label">Booking:</span> {{ invoice.booking.booking_number }}</p>{% endif %}
+      {% if invoice.shipment %}<p><span class="label">Shipment:</span> {{ invoice.shipment.shipment_number }}</p>{% endif %}
+    </div>
+  </div>
+
+  <!-- Line items -->
+  <table>
+    <thead>
+      <tr>
+        <th>Concepto</th>
+        <th style="text-align: right;">Cantidad</th>
+        <th style="text-align: right;">Precio unit.</th>
+        <th style="text-align: right;">Dto. %</th>
+        <th style="text-align: right;">Importe</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for line in invoice.lines.all %}
+      <tr>
+        <td>{{ line.description }}</td>
+        <td style="text-align: right;">{{ line.quantity }}</td>
+        <td style="text-align: right;">{{ line.unit_price|floatformat:2 }}</td>
+        <td style="text-align: right;">{{ line.discount_pct|floatformat:2 }}</td>
+        <td>{{ line.line_total|floatformat:2 }} {{ invoice.currency.code }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <!-- Totals -->
+  <div class="totals">
+    <table>
+      <tr>
+        <td class="label-col">Subtotal</td>
+        <td class="value-col">{{ invoice.subtotal|floatformat:2 }} {{ invoice.currency.code }}</td>
+      </tr>
+      <tr>
+        <td class="label-col">Impuestos</td>
+        <td class="value-col">{{ invoice.tax|floatformat:2 }} {{ invoice.currency.code }}</td>
+      </tr>
+      <tr class="total-row">
+        <td class="label-col">TOTAL</td>
+        <td class="value-col">{{ invoice.total|floatformat:2 }} {{ invoice.currency.code }}</td>
+      </tr>
+    </table>
+  </div>
+
+  {% if invoice.notes %}
+  <div class="info-block" style="width: 100%; margin-bottom: 20px;">
+    <h3>Notas / Condiciones de pago</h3>
+    <p>{{ invoice.notes|linebreaksbr }}</p>
+  </div>
+  {% endif %}
+
+  <!-- Footer -->
+  <div class="footer">
+    <p>Este documento ha sido generado automáticamente por Galia Logistics.</p>
+    <p>Datos fiscales congelados en el momento de emisión conforme a la normativa vigente.</p>
+  </div>
+
+</body>
+</html>

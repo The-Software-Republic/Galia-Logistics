@@ -1,0 +1,1 @@
+["id", "created_at", "updated_at", "source_type", "quotation", "quotation_line", "booking", "shipment", "file", "customer_party", "currency", "cost_amount", "sell_amount", "roe_rate", "tax_amount", "reference", "description", "amount", "exported", "export_batch_id", "notes"]

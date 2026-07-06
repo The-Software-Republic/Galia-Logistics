@@ -1,0 +1,66 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: galia-logistics-flyway-sql
+  namespace: galia-logistics-demo
+  labels:
+    app.kubernetes.io/name: flyway
+    app.kubernetes.io/part-of: galia-logistics-demo
+    environment: demo
+data:
+  V000__placeholder.sql: |
+    -- Demo placeholder only.
+    -- Replace this ConfigMap with reviewed non-destructive SQL migrations before running the Job.
+    SELECT 1;
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: galia-logistics-flyway
+  namespace: galia-logistics-demo
+  labels:
+    app.kubernetes.io/name: flyway
+    app.kubernetes.io/part-of: galia-logistics-demo
+    environment: demo
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: flyway
+        app.kubernetes.io/part-of: galia-logistics-demo
+        environment: demo
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: flyway
+          image: flyway/flyway:10-alpine
+          imagePullPolicy: IfNotPresent
+          args:
+            - -locations=filesystem:/flyway/sql
+            - migrate
+          env:
+            - name: FLYWAY_URL
+              valueFrom:
+                secretKeyRef:
+                  name: galia-logistics-app-env
+                  key: FLYWAY_URL
+            - name: FLYWAY_USER
+              valueFrom:
+                secretKeyRef:
+                  name: galia-logistics-app-env
+                  key: FLYWAY_USER
+            - name: FLYWAY_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: galia-logistics-app-env
+                  key: FLYWAY_PASSWORD
+          volumeMounts:
+            - name: flyway-sql
+              mountPath: /flyway/sql
+              readOnly: true
+      volumes:
+        - name: flyway-sql
+          configMap:
+            name: galia-logistics-flyway-sql

@@ -1,0 +1,110 @@
+class Party(UUIDModel):
+    """
+    Party es una entidad (empresa/persona) reutilizable en operaciones Freight Forwarder.
+    Puede tener múltiples roles (PartyRole) mediante asignaciones.
+    PROD-01: Canonical master data con campos legales, taxonomía, validaciones.
+    """
+
+    class EntityType(models.TextChoices):
+        COMPANY = "COMPANY", "Company"
+        PERSON = "PERSON", "Person"
+
+    class BillingProfile(models.TextChoices):
+        STANDARD = "STANDARD", "Standard"
+        PREPAID = "PREPAID", "Prepaid"
+        COLLECT = "COLLECT", "Collect"
+        THIRD_PARTY = "THIRD_PARTY", "Third party"
+        CONSOLIDATED = "CONSOLIDATED", "Consolidated"
+
+    class RoleTaxonomy(models.TextChoices):
+        CUSTOMER = "customer", "Customer"
+        SHIPPER = "shipper", "Shipper"
+        CONSIGNEE = "consignee", "Consignee"
+        AGENT = "agent", "Agent/Forwarder"
+        CARRIER = "carrier", "Carrier"
+        WAREHOUSE = "warehouse", "Warehouse"
+        CUSTOMS_BROKER = "customs_broker", "Customs Broker"
+        SUPPLIER = "supplier", "Supplier"
+        OTHER = "other", "Other"
+
+    parent_party = models.ForeignKey(
+        "self", on_delete=models.SET_NULL, related_name="branch_parties",
+        null=True, blank=True, verbose_name="Parent party"
+    )
+    entity_type = models.CharField(
+        max_length=20, choices=EntityType.choices, default=EntityType.COMPANY, db_index=True
+    )
+    name = models.CharField(max_length=255, db_index=True)
+    legal_name = models.CharField(max_length=255, blank=True, default="")
+    trade_name = models.CharField(max_length=255, blank=True, default="", db_index=True)
+    tax_id = models.CharField(max_length=50, blank=True, default="", db_index=True)
+    vat_number = models.CharField(max_length=50, blank=True, default="")
+    eori = models.CharField(max_length=50, blank=True, default="")
+    scac = models.CharField(max_length=20, blank=True, default="")
+    iata_code = models.CharField(max_length=20, blank=True, default="")
+    website = models.URLField(blank=True, default="")
+    phone = models.CharField(max_length=30, blank=True, default="")
+    email = models.EmailField(blank=True, default="", db_index=True)
+    country = models.CharField(max_length=2, blank=True, default="", db_index=True)
+    state_province = models.CharField(max_length=255, blank=True, default="")
+    city = models.CharField(max_length=255, blank=True, default="")
+    postal_code = models.CharField(max_length=20, blank=True, default="")
+    address = models.TextField(blank=True, default="")
+    billing_profile = models.CharField(
+        max_length=20, choices=BillingProfile.choices, default=BillingProfile.STANDARD, db_index=True
+    )
+    is_branch = models.BooleanField(default=False, db_index=True)
+    notes = models.TextField(blank=True, default="")
+    is_active = models.BooleanField(default=True, db_index=True)
+    role_taxonomy = models.CharField(
+        max_length=20, choices=RoleTaxonomy.choices, default=RoleTaxonomy.OTHER,
+        db_index=True, verbose_name="Operational role category"
+    )
+
+    roles = models.ManyToManyField(
+        PartyRole,
+        through="PartyRoleAssignment",
+        related_name="parties",
+        blank=True,
+    )
+
+    class Meta:
+        db_table = "party"
+        ordering = ["name"]
+        indexes = [
+            models.Index(fields=["is_active", "name"], name="party_active_name_idx"),
+            models.Index(fields=["is_active", "is_branch"], name="party_active_branch_idx"),
+            models.Index(fields=["parent_party", "name"], name="party_parent_name_idx"),
+            models.Index(fields=["country", "city"], name="party_country_city_idx"),
+            models.Index(fields=["billing_profile", "is_active"], name="party_billing_active_idx"),
+            models.Index(fields=["role_taxonomy", "is_active"], name="party_role_tax_active_idx"),
+        ]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["tax_id", "country"],
+                condition=models.Q(tax_id__isnull=False) & models.Q(tax_id__gt=""),
+                name="party_tax_id_country_unique"
+            ),
+        ]
+
+    def clean(self):
+        """Validar reglas de negocio: parent único, tax_id único por país."""
+        from django.core.exceptions import ValidationError
+
+        # Regla: single-parent (una rama solo puede tener un padre)
+        if self.parent_party and self.parent_party.parent_party:
+            raise ValidationError("Branch parties cannot be parents of other branches (single-parent rule)")
+
+        # Regla: no circular references
+        if self.parent_party and self.parent_party.id == self.id:
+            raise ValidationError("A party cannot be its own parent")
+
+    def get_family(self):
+        """Retorna root parent y todas las ramas."""
+        root = self.parent_party or self
+        family = [root]
+        family.extend(root.branch_parties.all())
+        return family
+
+    def __str__(self):
+        return self.name

@@ -1,3 +1,40 @@
 docs/
 .DS_Store
 Thumbs.db
+
+# Environment Variables (ENCRYPTED versions are in repo, local .env is ignored)
+.env
+.env.local
+.env.*.local
+
+# Secrets
+*.key
+*.pem
+*.p12
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Build
+node_modules/
+build/
+dist/
+*.egg-info/
+__pycache__/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Cache
+.pytest_cache/
+.mypy_cache/
+venv/
+env/

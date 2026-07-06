@@ -1,0 +1,10 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - 00-namespace.yaml
+  - 01-secrets.example.yaml
+  - 02-redis.yaml
+  - 03-backend.yaml
+  - 05-flyway-job.yaml
+  - 06-ingress.yaml
+  - 04-frontend.yaml

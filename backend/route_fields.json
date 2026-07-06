@@ -1,0 +1,1 @@
+["id", "created_at", "updated_at", "origin_location", "destination_location", "origin_country", "destination_country", "mode", "operation_direction", "transport", "service_scope", "notes", "restrictions", "is_active", "preferred_correspondent"]

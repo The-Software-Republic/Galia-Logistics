@@ -1,0 +1,1 @@
+["id", "created_at", "updated_at", "schedule_number", "parent_schedule", "route", "carrier", "status", "transport_unit", "service_name", "voyage", "etd", "eta", "closing_date", "transit_time_days", "dangerous_goods_allowed", "capacity_notes", "import_source", "notes"]

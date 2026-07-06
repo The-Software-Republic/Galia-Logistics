@@ -1,0 +1,145 @@
+# ==============================================================================
+# ClientHub - CI/CD Pipeline (GitHub Actions)
+# Trigger: push a main | manual dispatch
+# ==============================================================================
+name: Deploy ClientHub
+
+on:
+  push:
+    branches: [main]
+
+  workflow_dispatch:
+
+env:
+  SERVER_HOST: 52.51.95.132
+  SERVER_USER: ubuntu
+  DEPLOY_DIR: /home/ubuntu/deployments/clientes-hub
+
+jobs:
+  deploy:
+    name: Build & Deploy to Production
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      # -----------------------------------------------------------------------
+      # 1. Checkout código
+      # -----------------------------------------------------------------------
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # -----------------------------------------------------------------------
+      # 2. Configurar llave SSH
+      # -----------------------------------------------------------------------
+      - name: Setup SSH key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H ${{ env.SERVER_HOST }} >> ~/.ssh/known_hosts 2>/dev/null
+
+      # -----------------------------------------------------------------------
+      # 3. Auditoría de puertos pre-deploy
+      # -----------------------------------------------------------------------
+      - name: Port audit (pre-deploy)
+        run: |
+          echo "=== Auditoría de puertos en el servidor ==="
+          ssh -i ~/.ssh/deploy_key ${{ env.SERVER_USER }}@${{ env.SERVER_HOST }} bash -s << 'EOF'
+            echo "--- Puertos TCP en escucha ---"
+            ss -tlnp 2>/dev/null | grep LISTEN | awk '{printf "%-25s %s\n", $4, $6}'
+            echo ""
+            echo "--- Contenedores Docker activos ---"
+            docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}' 2>/dev/null || echo "(ninguno)"
+            echo ""
+            CONFLICTS=""
+            if ss -tlnp 2>/dev/null | grep -q ":8000 "; then
+              CURRENT=$(ss -tlnp 2>/dev/null | grep ":8000 " | head -1)
+              if echo "$CURRENT" | grep -q "docker"; then
+                echo "INFO: Puerto 8000 en uso por Docker (se reciclará)"
+              else
+                CONFLICTS="8000"
+                echo "CONFLICTO: Puerto 8000 en uso por proceso no-Docker"
+              fi
+            else
+              echo "OK: Puerto 8000 disponible para backend"
+            fi
+            if [ -n "$CONFLICTS" ]; then
+              echo "::warning::Puertos en conflicto: $CONFLICTS"
+            fi
+          EOF
+
+      # -----------------------------------------------------------------------
+      # 4. Sincronizar código al servidor
+      # -----------------------------------------------------------------------
+      - name: Sync code to server
+        run: |
+          rsync -avz --delete \
+            --exclude '.git' \
+            --exclude 'node_modules' \
+            --exclude '__pycache__' \
+            --exclude '.env' \
+            --exclude '.env.prod' \
+            --exclude '*.pyc' \
+            -e "ssh -i ~/.ssh/deploy_key" \
+            ./ ${{ env.SERVER_USER }}@${{ env.SERVER_HOST }}:${{ env.DEPLOY_DIR }}/
+
+      # -----------------------------------------------------------------------
+      # 5. Ejecutar despliegue remoto
+      # -----------------------------------------------------------------------
+      - name: Deploy on server
+        run: |
+          ssh -i ~/.ssh/deploy_key ${{ env.SERVER_USER }}@${{ env.SERVER_HOST }} \
+            "chmod +x ${{ env.DEPLOY_DIR }}/scripts/deploy.sh && bash ${{ env.DEPLOY_DIR }}/scripts/deploy.sh"
+
+      # -----------------------------------------------------------------------
+      # 6. Verificación post-despliegue
+      # -----------------------------------------------------------------------
+      - name: Post-deploy verification
+        run: |
+          echo "Esperando 10s para estabilización..."
+          sleep 10
+
+          echo "=== Health Checks ==="
+
+          # Check frontend via Nginx
+          HTTP_FRONT=$(curl -sf -o /dev/null -w "%{http_code}" \
+            "http://${{ env.SERVER_HOST }}/clientes/" 2>/dev/null || echo "000")
+          echo "Frontend (http://${{ env.SERVER_HOST }}/clientes/): HTTP ${HTTP_FRONT}"
+
+          # Check API
+          HTTP_API=$(curl -sf -o /dev/null -w "%{http_code}" \
+            "http://${{ env.SERVER_HOST }}/clientes/api/" 2>/dev/null || echo "000")
+          echo "API (http://${{ env.SERVER_HOST }}/clientes/api/): HTTP ${HTTP_API}"
+
+          if [ "$HTTP_FRONT" = "200" ]; then
+            echo ""
+            echo "=== DEPLOY EXITOSO ==="
+            echo "Frontend: http://${{ env.SERVER_HOST }}/clientes/"
+            echo "API:      http://${{ env.SERVER_HOST }}/clientes/api/"
+          else
+            echo ""
+            echo "::warning::Frontend no responde HTTP 200 (got ${HTTP_FRONT}). Revisar logs en el servidor."
+            ssh -i ~/.ssh/deploy_key ${{ env.SERVER_USER }}@${{ env.SERVER_HOST }} \
+              "cd ${{ env.DEPLOY_DIR }} && docker compose -f docker-compose.prod.yml --env-file .env.prod logs --tail=30"
+          fi
+
+      # -----------------------------------------------------------------------
+      # 7. Auditoría de puertos post-deploy
+      # -----------------------------------------------------------------------
+      - name: Port audit (post-deploy)
+        run: |
+          echo "=== Puertos abiertos tras despliegue ==="
+          ssh -i ~/.ssh/deploy_key ${{ env.SERVER_USER }}@${{ env.SERVER_HOST }} bash -s << 'EOF'
+            echo "--- Puertos del sistema ---"
+            ss -tlnp 2>/dev/null | grep LISTEN | awk '{printf "%-25s %s\n", $4, $6}'
+            echo ""
+            echo "--- Contenedores Docker ---"
+            docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
+          EOF
+
+      # -----------------------------------------------------------------------
+      # 8. Limpiar
+      # -----------------------------------------------------------------------
+      - name: Cleanup SSH key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
